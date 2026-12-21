@@ -1,20 +1,32 @@
 [
   {
-    "appid": "homeassistant"
+    "appid": "openlist"
   },
   {
-    "appid": "adguard-home"
+    "appid": "hermes"
   },
   {
-    "appid": "jellyfin"
+    "appid": "karakeep"
   },
   {
-    "appid": "photoprism"
+    "appid": "etherpad"
   },
   {
-    "appid": "bazarr"
+    "appid": "linkwarden"
   },
   {
-    "appid": "lidarr"
+    "appid": "blinko"
+  },
+  {
+    "appid": "openclaw"
+  },
+  {
+    "appid": "weknora"
+  },
+  {
+    "appid": "teable"
+  },
+  {
+    "appid": "peanut"
   }
 ]

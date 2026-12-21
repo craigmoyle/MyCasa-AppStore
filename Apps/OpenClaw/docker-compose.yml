@@ -1,0 +1,636 @@
+name: openclaw
+services:
+  openclaw-init:
+    image: ghcr.io/openclaw/openclaw:2026.9.6
+    user: "0:0"
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID
+        target: /home/node/.openclaw
+      - type: bind
+        source: /DATA/AppData/$AppID/auth-profile-secrets
+        target: /home/node/.config/openclaw
+    entrypoint:
+      - /bin/sh
+      - -c
+    command:
+      - chown -R 1000:1000 /home/node/.openclaw /home/node/.config/openclaw
+    restart: "no"
+  openclaw:
+    image: ghcr.io/openclaw/openclaw:2026.9.6
+    environment:
+      HOME: /home/node
+      OPENCLAW_HOME: /home/node
+      OPENCLAW_STATE_DIR: /home/node/.openclaw
+      OPENCLAW_CONFIG_PATH: /home/node/.openclaw/openclaw.json
+      OPENCLAW_CONFIG_DIR: /home/node/.openclaw
+      OPENCLAW_WORKSPACE_DIR: /home/node/.openclaw/workspace
+      OPENCLAW_GATEWAY_PORT: "18789"
+      TERM: xterm-256color
+      OPENCLAW_GATEWAY_TOKEN: casaos
+    depends_on:
+      openclaw-init:
+        condition: service_completed_successfully
+    network_mode: bridge
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID
+        target: /home/node/.openclaw
+      - type: bind
+        source: /DATA/AppData/$AppID/auth-profile-secrets
+        target: /home/node/.config/openclaw
+    ports:
+      - target: 18789
+        published: "24190"
+        protocol: tcp
+      - target: 18790
+        published: "18790"
+        protocol: tcp
+    init: true
+    restart: unless-stopped
+    cap_drop:
+      - NET_RAW
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - node
+      - dist/index.js
+      - gateway
+      - --bind
+      - lan
+      - --allow-unconfigured
+      - --port
+      - "18789"
+x-casaos:
+  id: org.icewhale.openclaw
+  title:
+    de_DE: OpenClaw
+    el_GR: OpenClaw
+    en_GB: OpenClaw
+    en_US: OpenClaw
+    fr_FR: OpenClaw
+    hr_HR: OpenClaw
+    it_IT: OpenClaw
+    ja_JP: OpenClaw
+    ko_KR: OpenClaw
+    nb_NO: OpenClaw
+    pt_PT: OpenClaw
+    ru_RU: OpenClaw
+    sv_SE: OpenClaw
+    tr_TR: OpenClaw
+    zh_CN: OpenClaw
+  tagline:
+    de_DE: OpenClaw ist ein persönlicher KI-Assistent, den Sie auf Ihren eigenen Geräten ausführen.
+    el_GR: Το OpenClaw είναι ένας προσωπικός βοηθός τεχνητής νοημοσύνης που εκτελείτε στις δικές σας συσκευές.
+    en_GB: OpenClaw is a personal AI assistant you run on your own devices
+    en_US: OpenClaw is a personal AI assistant you run on your own devices
+    fr_FR: OpenClaw est un assistant IA personnel que vous exécutez sur vos propres appareils.
+    hr_HR: OpenClaw je osobni AI asistent kojeg pokrećete na vlastitim uređajima.
+    it_IT: OpenClaw è un assistente AI personale che puoi eseguire sui tuoi dispositivi.
+    ja_JP: OpenClawは、ご自身のデバイスで実行するパーソナルAIアシスタントです。
+    ko_KR: OpenClaw은 사용자의 기기에서 실행되는 개인 AI 비서입니다.
+    nb_NO: OpenClaw er en personlig AI-assistent du kjører på dine egne enheter.
+    pt_PT: OpenClaw é um assistente de IA pessoal que executa nos seus próprios dispositivos.
+    ru_RU: OpenClaw — это персональный ИИ-помощник, который вы запускаете на своих собственных устройствах.
+    sv_SE: OpenClaw är en personlig AI-assistent som du kör på dina egna enheter.
+    tr_TR: OpenClaw, kendi cihazlarınızda çalıştırdığınız kişisel bir yapay zeka asistanıdır.
+    zh_CN: OpenClaw 是一个您在自己的设备上运行的个人 AI 助手。
+  description:
+    de_DE: |-
+      OpenClaw ist ein quelloffener persönlicher KI-Assistent, der entwickelt wurde, um die Fähigkeiten großer Sprachmodelle (LLMs) zu intelligenten Agenten zu erweitern, die aktiv Aufgaben ausführen, über mehrere Plattformen hinweg interagieren und kontinuierlich arbeiten. Er unterstützt den 24/7-Betrieb auf dem eigenen Gerät oder Server des Benutzers und bietet intelligente Automatisierungsdienste über gängige Kommunikationstools. OpenClaw verbindet KI über eine lokal laufende "Gateway + Agent"-Architektur mit bestehenden Chat-Kanälen (wie WhatsApp, Telegram, Discord usw.) und ermöglicht es ihr, nicht nur Fragen zu beantworten, sondern auch proaktiv Aktionen auszuführen, Zeitpläne zu verwalten, E-Mails zu verarbeiten, Workflows zu automatisieren und vieles mehr.
+
+      **Hauptmerkmale**:
+
+      - Mehrkanal-Kommunikationsintegration: Interagieren Sie direkt mit der KI über gängige Kommunikationsplattformen wie WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams usw., ohne zusätzliche Anwendungen zu benötigen.
+
+      - Kontinuierlicher Online-Betrieb & Langzeitgedächtnis: OpenClaw kann 24/7 laufen und verfügt über persistente Speicher- und Kontextbeibehaltungsfunktionen, die es ihm ermöglichen, Präferenzen und historische Gespräche zu speichern und personalisierte Dienste bereitzustellen.
+
+      - Ausführung realer Aktionen: Über Textantworten hinaus kann es Systemaufgaben ausführen (z. B. Posteingang leeren, E-Mails senden, Formulare ausfüllen, Termine planen, Web durchsuchen, Browser steuern usw.).
+
+      - Fähigkeitserweiterung & Automatisierte Workflows: Unterstützt Community-Plugins, erweiterte Fähigkeiten und benutzerdefinierte Automatisierungsskripte, die es der KI ermöglichen, komplexe Aufgaben in verschiedenen Szenarien auszuführen.
+
+      **Erfahren Sie mehr:**
+
+      - [Offizielle Website](https://openclaw.ai)
+
+      - [Offizielle Dokumentation](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub-Repository](https://github.com/openclaw/openclaw)
+
+      - [Konfigurationsanleitung](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    el_GR: |-
+      Το OpenClaw είναι ένας προσωπικός βοηθός τεχνητής νοημοσύνης ανοιχτού κώδικα, σχεδιασμένος να επεκτείνει τις δυνατότητες των μεγάλων γλωσσικών μοντέλων (LLMs) σε ευφυείς πράκτορες που εκτελούν ενεργά εργασίες, αλληλεπιδρούν σε πολλαπλές πλατφόρμες και λειτουργούν συνεχώς. Υποστηρίζει 24/7 λειτουργία στην ίδια τη συσκευή ή τον διακομιστή του χρήστη και παρέχει έξυπνες υπηρεσίες αυτοματισμού μέσω κοινών εργαλείων επικοινωνίας. Το OpenClaw συνδέει την τεχνητή νοημοσύνη με υπάρχοντα κανάλια συνομιλίας (όπως WhatsApp, Telegram, Discord, κ.λπ.) μέσω μιας τοπικά εκτελούμενης αρχιτεκτονικής "πύλης + πράκτορα", επιτρέποντάς της όχι μόνο να απαντά σε ερωτήσεις αλλά και να εκτελεί προληπτικά ενέργειες, να διαχειρίζεται χρονοδιαγράμματα, να επεξεργάζεται μηνύματα ηλεκτρονικού ταχυδρομείου, να αυτοματοποιεί ροές εργασίας και πολλά άλλα.
+
+      **Βασικά χαρακτηριστικά**:
+
+      - Ενσωμάτωση επικοινωνίας πολλαπλών καναλιών: Αλληλεπιδράστε απευθείας με την τεχνητή νοημοσύνη μέσω κοινών πλατφορμών επικοινωνίας όπως WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams κ.λπ., χωρίς την ανάγκη για πρόσθετες εφαρμογές.
+
+      - Συνεχής λειτουργία & Μακροπρόθεσμη μνήμη: Το OpenClaw μπορεί να λειτουργεί 24/7, διαθέτοντας δυνατότητες επίμονης μνήμης και διατήρησης πλαισίου, επιτρέποντάς του να θυμάται προτιμήσεις, ιστορικές συνομιλίες και να παρέχει εξατομικευμένες υπηρεσίες.
+
+      - Εκτέλεση πραγματικών ενεργειών: Πέρα από τις απαντήσεις κειμένου, μπορεί να εκτελέσει εργασίες συστήματος (π.χ. εκκαθάριση εισερχομένων, αποστολή email, συμπλήρωση φορμών, προγραμματισμός ραντεβού, περιήγηση στο διαδίκτυο, έλεγχος προγράμματος περιήγησης κ.λπ.).
+
+      - Επέκταση δεξιοτήτων & Αυτοματοποιημένες ροές εργασίας: Υποστηρίζει πρόσθετα κοινότητας, εκτεταμένες δεξιότητες και προσαρμοσμένα σενάρια αυτοματισμού, επιτρέποντας στην τεχνητή νοημοσύνη να εκτελεί σύνθετες εργασίες σε διάφορα σενάρια.
+
+      **Μάθετε περισσότερα:**
+
+      - [Επίσημη Ιστοσελίδα](https://openclaw.ai)
+
+      - [Επίσημη Τεκμηρίωση](https://docs.openclaw.ai/)
+
+      - [Αποθετήριο OpenClaw στο GitHub](https://github.com/openclaw/openclaw)
+
+      - [Οδηγός Διαμόρφωσης](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    en_GB: |-
+      OpenClaw is an open-source personal AI assistant designed to extend the capabilities of large language models (LLMs) into intelligent agents that actively execute tasks, interact across multiple platforms, and operate continuously. It supports 24/7 operation on the user's own device or server and provides intelligent automation services through common communication tools. OpenClaw connects AI to existing chat channels (such as WhatsApp, Telegram, Discord, etc.) via a locally running "gateway + agent" architecture, enabling it not only to answer questions but also to proactively perform actions, manage schedules, process emails, automate workflows, and more.
+
+      **Key Features**:
+
+      - Multi-channel Communication Integration: Interact directly with AI through common communication platforms like WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, etc., without the need for additional applications.
+
+      - Continuous Online & Long-term Memory: OpenClaw can run 24/7, possessing persistent memory and context retention capabilities, allowing it to remember preferences, historical conversations, and provide personalized services.
+
+      - Real Action Execution: Beyond text replies, it can perform system tasks (e.g., clear inbox, send emails, fill forms, schedule appointments, browse web, control browser, etc.).
+
+      - Skill Expansion & Automated Workflows: Supports community plugins, extended skills, and custom automation scripts, enabling the AI to execute complex tasks in various scenarios.
+
+      **Learn More:**
+
+      - [Official Website](https://openclaw.ai)
+
+      - [Official Documentation](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub Repository](https://github.com/openclaw/openclaw)
+
+      - [Configure Guide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    en_US: |-
+      OpenClaw is an open-source personal AI assistant designed to extend the capabilities of large language models (LLMs) into intelligent agents that actively execute tasks, interact across multiple platforms, and operate continuously. It supports 24/7 operation on the user's own device or server and provides intelligent automation services through common communication tools. OpenClaw connects AI to existing chat channels (such as WhatsApp, Telegram, Discord, etc.) via a locally running "gateway + agent" architecture, enabling it not only to answer questions but also to proactively perform actions, manage schedules, process emails, automate workflows, and more.
+
+      **Key Features**:
+
+      - Multi-channel Communication Integration: Interact directly with AI through common communication platforms like WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, etc., without the need for additional applications.
+
+      - Continuous Online & Long-term Memory: OpenClaw can run 24/7, possessing persistent memory and context retention capabilities, allowing it to remember preferences, historical conversations, and provide personalized services.
+
+      - Real Action Execution: Beyond text replies, it can perform system tasks (e.g., clear inbox, send emails, fill forms, schedule appointments, browse web, control browser, etc.).
+
+      - Skill Expansion & Automated Workflows: Supports community plugins, extended skills, and custom automation scripts, enabling the AI to execute complex tasks in various scenarios.
+
+      **Learn More:**
+
+      - [Official Website](https://openclaw.ai)
+
+      - [Official Documentation](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub Repository](https://github.com/openclaw/openclaw)
+
+      - [Configure Guide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    fr_FR: |-
+      OpenClaw est un assistant personnel d'IA open-source conçu pour étendre les capacités des grands modèles linguistiques (LLM) en agents intelligents qui exécutent activement des tâches, interagissent sur plusieurs plateformes et fonctionnent en continu. Il prend en charge un fonctionnement 24h/24 et 7j/7 sur l'appareil ou le serveur de l'utilisateur et fournit des services d'automatisation intelligents via des outils de communication courants. OpenClaw connecte l'IA aux canaux de discussion existants (tels que WhatsApp, Telegram, Discord, etc.) via une architecture "passerelle + agent" exécutée localement, lui permettant non seulement de répondre aux questions, mais aussi d'effectuer des actions de manière proactive, de gérer des plannings, de traiter des e-mails, d'automatiser des flux de travail, et bien plus encore.
+
+      **Fonctionnalités clés**:
+
+      - Intégration de la communication multicanal : Interagissez directement avec l'IA via des plateformes de communication courantes comme WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, etc., sans avoir besoin d'applications supplémentaires.
+
+      - Mémoire continue en ligne et à long terme : OpenClaw peut fonctionner 24h/24 et 7j/7, possédant des capacités de mémoire persistante et de rétention de contexte, lui permettant de se souvenir des préférences, des conversations historiques et de fournir des services personnalisés.
+
+      - Exécution d'actions réelles : Au-delà des réponses textuelles, il peut effectuer des tâches système (par exemple, vider la boîte de réception, envoyer des e-mails, remplir des formulaires, planifier des rendez-vous, naviguer sur le web, contrôler le navigateur, etc.).
+
+      - Extension des compétences et flux de travail automatisés : Prend en charge les plugins communautaires, les compétences étendues et les scripts d'automatisation personnalisés, permettant à l'IA d'exécuter des tâches complexes dans divers scénarios.
+
+      **En savoir plus:**
+
+      - [Site Web officiel](https://openclaw.ai)
+
+      - [Documentation officielle](https://docs.openclaw.ai/)
+
+      - [Dépôt GitHub d'OpenClaw](https://github.com/openclaw/openclaw)
+
+      - [Guide de configuration](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    hr_HR: |-
+      OpenClaw je osobni AI asistent otvorenog koda dizajniran za proširenje mogućnosti velikih jezičnih modela (LLM) u inteligentne agente koji aktivno izvršavaju zadatke, komuniciraju na više platformi i rade kontinuirano. Podržava 24/7 rad na korisnikovom vlastitom uređaju ili poslužitelju i pruža inteligentne usluge automatizacije putem uobičajenih komunikacijskih alata. OpenClaw povezuje AI s postojećim chat kanalima (kao što su WhatsApp, Telegram, Discord itd.) putem lokalno pokrenute arhitekture "gateway + agent", omogućujući mu ne samo odgovaranje na pitanja, već i proaktivno obavljanje radnji, upravljanje rasporedima, obradu e-pošte, automatizaciju radnih procesa i još mnogo toga.
+
+      **Ključne značajke**:
+
+      - Integracija višekanalne komunikacije: Izravno komunicirajte s AI putem uobičajenih komunikacijskih platformi kao što su WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams itd., bez potrebe za dodatnim aplikacijama.
+
+      - Kontinuirani online rad i dugoročna memorija: OpenClaw može raditi 24/7, posjedujući mogućnosti trajne memorije i zadržavanja konteksta, što mu omogućuje pamćenje preferencija, povijesnih razgovora i pružanje personaliziranih usluga.
+
+      - Izvršavanje stvarnih radnji: Osim tekstualnih odgovora, može obavljati sistemske zadatke (npr. čišćenje pristigle pošte, slanje e-pošte, ispunjavanje obrazaca, zakazivanje sastanaka, pregledavanje weba, kontrola preglednika itd.).
+
+      - Proširenje vještina i automatizirani radni procesi: Podržava dodatke zajednice, proširene vještine i prilagođene skripte za automatizaciju, omogućujući AI-u izvršavanje složenih zadataka u različitim scenarijima.
+
+      **Saznajte više:**
+
+      - [Službena web stranica](https://openclaw.ai)
+
+      - [Službena dokumentacija](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub repozitorij](https://github.com/openclaw/openclaw)
+
+      - [Vodič za konfiguraciju](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    it_IT: |-
+      OpenClaw è un assistente AI personale open-source progettato per estendere le capacità dei modelli linguistici di grandi dimensioni (LLM) in agenti intelligenti che eseguono attivamente compiti, interagiscono su più piattaforme e operano continuamente. Supporta il funzionamento 24 ore su 24, 7 giorni su 7 sul dispositivo o server dell'utente e fornisce servizi di automazione intelligenti tramite strumenti di comunicazione comuni. OpenClaw connette l'AI ai canali di chat esistenti (come WhatsApp, Telegram, Discord, ecc.) tramite un'architettura "gateway + agent" in esecuzione localmente, consentendole non solo di rispondere a domande ma anche di eseguire proattivamente azioni, gestire orari, elaborare e-mail, automatizzare flussi di lavoro e altro ancora.
+
+      **Caratteristiche principali**:
+
+      - Integrazione della comunicazione multicanale: Interagisci direttamente con l'AI tramite piattaforme di comunicazione comuni come WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, ecc., senza la necessità di applicazioni aggiuntive.
+
+      - Memoria continua online e a lungo termine: OpenClaw può funzionare 24 ore su 24, 7 giorni su 7, possedendo capacità di memoria persistente e di ritenzione del contesto, consentendogli di ricordare preferenze, conversazioni storiche e fornire servizi personalizzati.
+
+      - Esecuzione di azioni reali: Oltre alle risposte testuali, può eseguire attività di sistema (ad esempio, svuotare la posta in arrivo, inviare e-mail, compilare moduli, programmare appuntamenti, navigare sul web, controllare il browser, ecc.).
+
+      - Espansione delle competenze e flussi di lavoro automatizzati: Supporta plugin della community, competenze estese e script di automazione personalizzati, consentendo all'AI di eseguire compiti complessi in vari scenari.
+
+      **Scopri di più:**
+
+      - [Sito Web Ufficiale](https://openclaw.ai)
+
+      - [Documentazione Ufficiale](https://docs.openclaw.ai/)
+
+      - [Repository GitHub di OpenClaw](https://github.com/openclaw/openclaw)
+
+      - [Guida alla configurazione](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    ja_JP: |-
+      OpenClawは、大規模言語モデル（LLM）の機能を、タスクを積極的に実行し、複数のプラットフォームで対話し、継続的に動作するインテリジェントエージェントへと拡張するために設計された、オープンソースのパーソナルAIアシスタントです。ユーザー自身のデバイスまたはサーバーで24時間365日稼働をサポートし、一般的なコミュニケーションツールを介してインテリジェントな自動化サービスを提供します。OpenClawは、ローカルで実行される「ゲートウェイ＋エージェント」アーキテクチャを介して、AIを既存のチャットチャネル（WhatsApp、Telegram、Discordなど）に接続し、質問に答えるだけでなく、プロアクティブにアクションを実行し、スケジュールを管理し、メールを処理し、ワークフローを自動化するなど、さまざまなことを可能にします。
+
+      **主な機能**:
+
+      - マルチチャネル通信統合：WhatsApp、Telegram、Slack、Discord、Signal、iMessage、Microsoft Teamsなどの一般的な通信プラットフォームを介してAIと直接対話できます。追加のアプリケーションは不要です。
+
+      - 継続的なオンライン稼働と長期記憶：OpenClawは24時間365日稼働でき、永続的なメモリとコンテキスト保持機能を備えているため、好みや過去の会話を記憶し、パーソナライズされたサービスを提供できます。
+
+      - 実際のアクション実行：テキスト応答だけでなく、システムタスク（例：受信トレイのクリア、メール送信、フォーム入力、アポイントメントのスケジュール、ウェブ閲覧、ブラウザ制御など）を実行できます。
+
+      - スキル拡張と自動化ワークフロー：コミュニティプラグイン、拡張スキル、カスタム自動化スクリプトをサポートし、AIがさまざまなシナリオで複雑なタスクを実行できるようにします。
+
+      **詳細はこちら:**
+
+      - [公式サイト](https://openclaw.ai)
+
+      - [公式ドキュメント](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHubリポジトリ](https://github.com/openclaw/openclaw)
+
+      - [設定ガイド](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    ko_KR: |-
+      OpenClaw는 대규모 언어 모델(LLM)의 기능을 적극적으로 작업을 실행하고, 여러 플랫폼에서 상호 작용하며, 지속적으로 작동하는 지능형 에이전트로 확장하도록 설계된 오픈 소스 개인 AI 비서입니다. 사용자 자신의 장치 또는 서버에서 24시간 연중무휴 작동을 지원하며, 일반적인 통신 도구를 통해 지능형 자동화 서비스를 제공합니다. OpenClaw는 로컬에서 실행되는 "게이트웨이 + 에이전트" 아키텍처를 통해 AI를 기존 채팅 채널(예: WhatsApp, Telegram, Discord 등)에 연결하여 질문에 답할 뿐만 아니라, 능동적으로 작업을 수행하고, 일정을 관리하고, 이메일을 처리하고, 워크플로우를 자동화하는 등 다양한 기능을 제공합니다.
+
+      **주요 기능**:
+
+      - 다중 채널 통신 통합: WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams 등과 같은 일반적인 통신 플랫폼을 통해 AI와 직접 상호 작용할 수 있으며, 추가 애플리케이션이 필요 없습니다.
+
+      - 지속적인 온라인 및 장기 기억: OpenClaw는 24시간 연중무휴로 실행될 수 있으며, 영구적인 메모리 및 컨텍스트 유지 기능을 갖추고 있어 선호도, 과거 대화를 기억하고 개인화된 서비스를 제공할 수 있습니다.
+
+      - 실제 작업 실행: 텍스트 응답을 넘어 시스템 작업(예: 받은 편지함 비우기, 이메일 보내기, 양식 작성, 약속 예약, 웹 검색, 브라우저 제어 등)을 수행할 수 있습니다.
+
+      - 스킬 확장 및 자동화된 워크플로우: 커뮤니티 플러그인, 확장 스킬 및 사용자 지정 자동화 스크립트를 지원하여 AI가 다양한 시나리오에서 복잡한 작업을 실행할 수 있도록 합니다.
+
+      **더 알아보기:**
+
+      - [공식 웹사이트](https://openclaw.ai)
+
+      - [공식 문서](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub 저장소](https://github.com/openclaw/openclaw)
+
+      - [구성 가이드](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    nb_NO: |-
+      OpenClaw er en åpen kildekode personlig AI-assistent designet for å utvide mulighetene til store språkmodeller (LLM-er) til intelligente agenter som aktivt utfører oppgaver, interagerer på tvers av flere plattformer og opererer kontinuerlig. Den støtter 24/7 drift på brukerens egen enhet eller server og tilbyr intelligente automatiseringstjenester gjennom vanlige kommunikasjonsverktøy. OpenClaw kobler AI til eksisterende chatkanaler (som WhatsApp, Telegram, Discord, osv.) via en lokalt kjørende "gateway + agent"-arkitektur, noe som gjør den i stand til ikke bare å svare på spørsmål, men også proaktivt å utføre handlinger, administrere tidsplaner, behandle e-poster, automatisere arbeidsflyter og mer.
+
+      **Nøkkelfunksjoner**:
+
+      - Multikanal kommunikasjonsintegrasjon: Samhandle direkte med AI via vanlige kommunikasjonsplattformer som WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, osv., uten behov for ekstra applikasjoner.
+
+      - Kontinuerlig online og langtidsminne: OpenClaw kan kjøre 24/7, og har vedvarende minne- og kontekstbevaringsevner, slik at den kan huske preferanser, historiske samtaler og tilby personlige tjenester.
+
+      - Utførelse av virkelige handlinger: Utover tekstsvar kan den utføre systemoppgaver (f.eks. tømme innboks, sende e-poster, fylle ut skjemaer, planlegge avtaler, bla på nettet, kontrollere nettleser, osv.).
+
+      - Ferdighetsutvidelse og automatiserte arbeidsflyter: Støtter fellesskapsplugins, utvidede ferdigheter og tilpassede automatiseringsskript, noe som gjør at AI kan utføre komplekse oppgaver i ulike scenarier.
+
+      **Lær mer:**
+
+      - [Offisiell nettside](https://openclaw.ai)
+
+      - [Offisiell dokumentasjon](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub-arkiv](https://github.com/openclaw/openclaw)
+
+      - [Konfigurasjonsguide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    pt_PT: |-
+      OpenClaw é um assistente de IA pessoal de código aberto, concebido para estender as capacidades dos grandes modelos de linguagem (LLMs) a agentes inteligentes que executam ativamente tarefas, interagem em múltiplas plataformas e operam continuamente. Suporta operação 24/7 no próprio dispositivo ou servidor do utilizador e fornece serviços de automação inteligentes através de ferramentas de comunicação comuns. O OpenClaw conecta a IA a canais de chat existentes (como WhatsApp, Telegram, Discord, etc.) através de uma arquitetura "gateway + agente" em execução localmente, permitindo-lhe não só responder a perguntas, mas também realizar ações proativamente, gerir horários, processar e-mails, automatizar fluxos de trabalho e muito mais.
+
+      **Principais funcionalidades**:
+
+      - Integração de comunicação multicanal: Interaja diretamente com a IA através de plataformas de comunicação comuns como WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, etc., sem a necessidade de aplicações adicionais.
+
+      - Memória contínua online e de longo prazo: O OpenClaw pode funcionar 24/7, possuindo capacidades de memória persistente e retenção de contexto, permitindo-lhe recordar preferências, conversas históricas e fornecer serviços personalizados.
+
+      - Execução de ações reais: Além das respostas de texto, pode realizar tarefas de sistema (por exemplo, limpar a caixa de entrada, enviar e-mails, preencher formulários, agendar compromissos, navegar na web, controlar o navegador, etc.).
+
+      - Expansão de habilidades e fluxos de trabalho automatizados: Suporta plugins da comunidade, habilidades estendidas e scripts de automação personalizados, permitindo que a IA execute tarefas complexas em vários cenários.
+
+      **Saiba mais:**
+
+      - [Site Oficial](https://openclaw.ai)
+
+      - [Documentação Oficial](https://docs.openclaw.ai/)
+
+      - [Repositório GitHub do OpenClaw](https://github.com/openclaw/openclaw)
+
+      - [Guia de Configuração](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    ru_RU: |-
+      OpenClaw — это персональный AI-помощник с открытым исходным кодом, разработанный для расширения возможностей больших языковых моделей (LLM) до интеллектуальных агентов, которые активно выполняют задачи, взаимодействуют на нескольких платформах и работают непрерывно. Он поддерживает круглосуточную работу на собственном устройстве или сервере пользователя и предоставляет интеллектуальные услуги автоматизации через распространенные средства связи. OpenClaw подключает ИИ к существующим чат-каналам (таким как WhatsApp, Telegram, Discord и т. д.) через локально работающую архитектуру "шлюз + агент", позволяя ему не только отвечать на вопросы, но и проактивно выполнять действия, управлять расписаниями, обрабатывать электронные письма, автоматизировать рабочие процессы и многое другое.
+
+      **Ключевые особенности**:
+
+      - Интеграция многоканальной связи: Взаимодействуйте напрямую с ИИ через распространенные коммуникационные платформы, такие как WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams и т. д., без необходимости использования дополнительных приложений.
+
+      - Непрерывная работа онлайн и долгосрочная память: OpenClaw может работать 24/7, обладая возможностями постоянной памяти и сохранения контекста, что позволяет ему запоминать предпочтения, исторические разговоры и предоставлять персонализированные услуги.
+
+      - Выполнение реальных действий: Помимо текстовых ответов, он может выполнять системные задачи (например, очищать входящие, отправлять электронные письма, заполнять формы, планировать встречи, просматривать веб-страницы, управлять браузером и т. д.).
+
+      - Расширение навыков и автоматизированные рабочие процессы: Поддерживает плагины сообщества, расширенные навыки и пользовательские скрипты автоматизации, позволяя ИИ выполнять сложные задачи в различных сценариях.
+
+      **Узнать больше:**
+
+      - [Официальный сайт](https://openclaw.ai)
+
+      - [Официальная документация](https://docs.openclaw.ai/)
+
+      - [Репозиторий OpenClaw на GitHub](https://github.com/openclaw/openclaw)
+
+      - [Руководство по настройке](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    sv_SE: |-
+      OpenClaw är en personlig AI-assistent med öppen källkod, utformad för att utöka kapaciteten hos stora språkmodeller (LLM) till intelligenta agenter som aktivt utför uppgifter, interagerar över flera plattformar och fungerar kontinuerligt. Den stöder 24/7-drift på användarens egen enhet eller server och tillhandahåller intelligenta automationstjänster via vanliga kommunikationsverktyg. OpenClaw ansluter AI till befintliga chattkanaler (som WhatsApp, Telegram, Discord, etc.) via en lokalt körande "gateway + agent"-arkitektur, vilket gör att den inte bara kan svara på frågor utan också proaktivt utföra åtgärder, hantera scheman, bearbeta e-post, automatisera arbetsflöden och mycket mer.
+
+      **Nyckelfunktioner**:
+
+      - Multikanals kommunikationsintegration: Interagera direkt med AI via vanliga kommunikationsplattformar som WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams, etc., utan behov av ytterligare applikationer.
+
+      - Kontinuerlig online & långtidsminne: OpenClaw kan köras 24/7 och har ihållande minnes- och kontextbevarandeförmåga, vilket gör att den kan komma ihåg preferenser, historiska konversationer och tillhandahålla personliga tjänster.
+
+      - Verklig åtgärdsutförande: Utöver textsvar kan den utföra systemuppgifter (t.ex. rensa inkorgen, skicka e-post, fylla i formulär, schemalägga möten, surfa på webben, styra webbläsare, etc.).
+
+      - Färdighetsutvidgning & automatiserade arbetsflöden: Stöder community-plugins, utökade färdigheter och anpassade automationsskript, vilket gör att AI kan utföra komplexa uppgifter i olika scenarier.
+
+      **Läs mer:**
+
+      - [Officiell webbplats](https://openclaw.ai)
+
+      - [Officiell dokumentation](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub-arkiv](https://github.com/openclaw/openclaw)
+
+      - [Konfigurationsguide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    tr_TR: |-
+      OpenClaw, büyük dil modellerinin (LLM'ler) yeteneklerini aktif olarak görevleri yürüten, birden fazla platformda etkileşim kuran ve sürekli çalışan akıllı aracılara dönüştürmek üzere tasarlanmış açık kaynaklı bir kişisel yapay zeka asistanıdır. Kullanıcının kendi cihazında veya sunucusunda 7/24 çalışmayı destekler ve yaygın iletişim araçları aracılığıyla akıllı otomasyon hizmetleri sunar. OpenClaw, yerel olarak çalışan bir "ağ geçidi + aracı" mimarisi aracılığıyla yapay zekayı mevcut sohbet kanallarına (WhatsApp, Telegram, Discord vb. gibi) bağlayarak, sadece soruları yanıtlamakla kalmayıp aynı zamanda proaktif olarak eylemler gerçekleştirmesini, programları yönetmesini, e-postaları işlemesini, iş akışlarını otomatikleştirmesini ve daha fazlasını sağlar.
+
+      **Temel Özellikler**:
+
+      - Çok Kanallı İletişim Entegrasyonu: WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Microsoft Teams vb. gibi yaygın iletişim platformları aracılığıyla yapay zeka ile doğrudan etkileşim kurun, ek uygulamalara gerek kalmadan.
+
+      - Sürekli Çevrimiçi ve Uzun Süreli Bellek: OpenClaw 7/24 çalışabilir, kalıcı belleğe ve bağlam koruma yeteneklerine sahiptir, bu sayede tercihleri, geçmiş konuşmaları hatırlayabilir ve kişiselleştirilmiş hizmetler sunabilir.
+
+      - Gerçek Eylem Yürütme: Metin yanıtlarının ötesinde, sistem görevlerini (örn. gelen kutusunu temizleme, e-posta gönderme, form doldurma, randevu planlama, web'de gezinme, tarayıcı kontrol etme vb.) gerçekleştirebilir.
+
+      - Beceri Genişletme ve Otomatik İş Akışları: Topluluk eklentilerini, genişletilmiş becerileri ve özel otomasyon komut dosyalarını destekleyerek yapay zekanın çeşitli senaryolarda karmaşık görevleri yürütmesini sağlar.
+
+      **Daha Fazla Bilgi Edinin:**
+
+      - [Resmi Web Sitesi](https://openclaw.ai)
+
+      - [Resmi Belgeler](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub Deposu](https://github.com/openclaw/openclaw)
+
+      - [Yapılandırma Kılavuzu](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+    zh_CN: |-
+      OpenClaw 是一款开源的个人 AI 助手，旨在将大型语言模型 (LLM) 的能力扩展为智能代理，使其能够主动执行任务、跨多个平台进行交互并持续运行。它支持在用户自己的设备或服务器上进行 24/7 全天候操作，并通过常见的通信工具提供智能自动化服务。OpenClaw 通过本地运行的“网关 + 代理”架构将 AI 连接到现有的聊天渠道（如 WhatsApp、Telegram、Discord 等），使其不仅能够回答问题，还能主动执行操作、管理日程、处理电子邮件、自动化工作流程等。
+
+      **主要功能**:
+
+      - 多渠道通信集成：通过 WhatsApp、Telegram、Slack、Discord、Signal、iMessage、Microsoft Teams 等常见通信平台直接与 AI 交互，无需额外应用程序。
+
+      - 持续在线与长期记忆：OpenClaw 可以 24/7 运行，具备持久记忆和上下文保留能力，使其能够记住偏好、历史对话并提供个性化服务。
+
+      - 真实行动执行：除了文本回复，它还可以执行系统任务（例如，清理收件箱、发送电子邮件、填写表格、安排约会、浏览网页、控制浏览器等）。
+
+      - 技能扩展与自动化工作流：支持社区插件、扩展技能和自定义自动化脚本，使 AI 能够在各种场景中执行复杂任务。
+
+      **了解更多：**
+
+      - [官方网站](https://openclaw.ai)
+
+      - [官方文档](https://docs.openclaw.ai/)
+
+      - [OpenClaw GitHub 仓库](https://github.com/openclaw/openclaw)
+
+      - [配置指南](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)
+  category: AI
+  author: ZimaOS Team
+  developer: OpenClaw
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenClaw/icon.svg
+  thumbnail: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenClaw/thumbnail.png
+  screenshot_link:
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenClaw/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenClaw/screenshot-2.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/OpenClaw/screenshot-3.png
+  main: openclaw
+  port_map: "24190"
+  architectures:
+    - amd64
+    - arm64
+  index: /#token=casaos
+  scheme: http
+  tips:
+    before_install:
+      de_DE: |-
+        Beim ersten Start muss der Browser einmalig genehmigt werden:
+        1. Öffnen Sie OpenClaw über das App-Symbol in ZimaOS und lassen Sie die Seite "Diesen Browser genehmigen" geöffnet.
+        2. Kehren Sie zur ZimaOS-Startseite zurück, klicken Sie oben rechts auf der OpenClaw-App-Karte auf `...`, wählen Sie `Terminal` und öffnen Sie das Terminal des Dienstes `openclaw` (nicht `openclaw-init`).
+        3. Kopieren Sie den vollständigen Befehl, der auf der Genehmigungsseite unter "Auf dem Gateway-Host ausführen" angezeigt wird, und führen Sie ihn im Terminal aus. Er hat die Form `openclaw devices approve <request-id>`; die Request-ID ist bei jeder Installation anders.
+        4. Nach der Genehmigung verbindet sich die Seite automatisch. Wählen Sie anschließend im Web-Assistenten den Modellanbieter aus, melden Sie sich an oder geben Sie den API-Schlüssel ein und wählen Sie das Standardmodell.
+
+        Der Startlink übergibt das Gateway-Geheimnis automatisch. `onboard` und ein Container-Neustart sind nicht erforderlich. Derselbe Browser muss nur nach dem Löschen seiner Website-Daten erneut genehmigt werden. Weitere Informationen finden Sie im [Konfigurationsleitfaden](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw).
+      el_GR: |-
+        Κατά την πρώτη εκκίνηση απαιτείται μία έγκριση του browser:
+        1. Ανοίξτε το OpenClaw από το εικονίδιο εφαρμογής στο ZimaOS και αφήστε ανοιχτή τη σελίδα "Approve this browser".
+        2. Επιστρέψτε στην αρχική σελίδα του ZimaOS, πατήστε `...` επάνω δεξιά στην κάρτα της εφαρμογής OpenClaw, επιλέξτε `Terminal` και ανοίξτε το τερματικό της υπηρεσίας `openclaw` (όχι `openclaw-init`).
+        3. Αντιγράψτε ολόκληρη την εντολή που εμφανίζεται στη σελίδα έγκρισης κάτω από το "Run on the Gateway host" και εκτελέστε την στο τερματικό. Έχει τη μορφή `openclaw devices approve <request-id>` και το request ID διαφέρει σε κάθε εγκατάσταση.
+        4. Μετά την έγκριση η σελίδα συνδέεται αυτόματα. Στη συνέχεια επιλέξτε πάροχο μοντέλου στον οδηγό web, συνδεθείτε ή εισαγάγετε το API key και επιλέξτε το προεπιλεγμένο μοντέλο.
+
+        Ο σύνδεσμος εκκίνησης παρέχει αυτόματα το Gateway secret. Δεν χρειάζονται `onboard` ή επανεκκίνηση του κοντέινερ. Ο ίδιος browser χρειάζεται νέα έγκριση μόνο αν διαγραφούν τα δεδομένα ιστοτόπου. Δείτε τον [οδηγό ρύθμισης](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) για λεπτομέρειες.
+      en_GB: |-
+        The first launch requires a one-time browser approval:
+        1. Open OpenClaw from its ZimaOS app icon and keep the "Approve this browser" page open.
+        2. Return to the ZimaOS home screen, click `...` at the top-right of the OpenClaw app card, choose `Terminal`, and open the `openclaw` service terminal (not `openclaw-init`).
+        3. Copy the complete command shown under "Run on the Gateway host" on the approval page and run it in the terminal. It has the form `openclaw devices approve <request-id>`; the request ID is different for every installation.
+        4. The page connects automatically after approval. Then choose a model provider in the web setup, sign in or enter its API key, and select the default model.
+
+        The launch link supplies the Gateway secret automatically. There is no need to run `onboard` or restart the container. The same browser needs approval again only if its site data is cleared. See the [Configuration Guide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) for details.
+      en_US: |-
+        The first launch requires a one-time browser approval:
+        1. Open OpenClaw from its ZimaOS app icon and keep the "Approve this browser" page open.
+        2. Return to the ZimaOS home screen, click `...` at the top-right of the OpenClaw app card, choose `Terminal`, and open the `openclaw` service terminal (not `openclaw-init`).
+        3. Copy the complete command shown under "Run on the Gateway host" on the approval page and run it in the terminal. It has the form `openclaw devices approve <request-id>`; the request ID is different for every installation.
+        4. The page connects automatically after approval. Then choose a model provider in the web setup, sign in or enter its API key, and select the default model.
+
+        The launch link supplies the Gateway secret automatically. There is no need to run `onboard` or restart the container. The same browser needs approval again only if its site data is cleared. See the [Configuration Guide](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) for details.
+      fr_FR: |-
+        Le premier démarrage nécessite une approbation unique du navigateur :
+        1. Ouvrez OpenClaw depuis son icône dans ZimaOS et laissez ouverte la page "Approve this browser".
+        2. Revenez à l'accueil de ZimaOS, cliquez sur `...` en haut à droite de la carte OpenClaw, choisissez `Terminal`, puis ouvrez le terminal du service `openclaw` (pas `openclaw-init`).
+        3. Copiez la commande complète affichée sous "Run on the Gateway host" sur la page d'approbation et exécutez-la dans le terminal. Elle a la forme `openclaw devices approve <request-id>` ; l'identifiant de demande change à chaque installation.
+        4. La page se connecte automatiquement après l'approbation. Choisissez ensuite un fournisseur dans l'assistant web, connectez-vous ou saisissez sa clé API, puis sélectionnez le modèle par défaut.
+
+        Le lien de lancement transmet automatiquement le secret Gateway. Il n'est pas nécessaire d'exécuter `onboard` ni de redémarrer le conteneur. Le même navigateur ne devra être approuvé à nouveau que si ses données de site sont effacées. Consultez le [guide de configuration](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) pour plus de détails.
+      hr_HR: |-
+        Pri prvom pokretanju potrebno je jednom odobriti preglednik:
+        1. Otvorite OpenClaw preko ikone aplikacije u ZimaOS-u i ostavite otvorenu stranicu "Approve this browser".
+        2. Vratite se na početni zaslon ZimaOS-a, kliknite `...` u gornjem desnom kutu kartice OpenClaw, odaberite `Terminal` i otvorite terminal usluge `openclaw` (ne `openclaw-init`).
+        3. Kopirajte cijelu naredbu prikazanu ispod "Run on the Gateway host" na stranici za odobrenje i pokrenite je u terminalu. Oblika je `openclaw devices approve <request-id>`, a request ID razlikuje se za svaku instalaciju.
+        4. Nakon odobrenja stranica se automatski povezuje. Zatim u web-čarobnjaku odaberite pružatelja modela, prijavite se ili unesite API ključ te odaberite zadani model.
+
+        Poveznica za pokretanje automatski prosljeđuje Gateway secret. Nije potrebno pokretati `onboard` niti ponovno pokretati spremnik. Isti preglednik treba ponovno odobrenje samo ako se obrišu podaci web-mjesta. Pojedinosti su u [vodiču za konfiguraciju](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw).
+      it_IT: |-
+        Il primo avvio richiede un'approvazione una tantum del browser:
+        1. Aprire OpenClaw dalla relativa icona in ZimaOS e lasciare aperta la pagina "Approve this browser".
+        2. Tornare alla schermata iniziale di ZimaOS, fare clic su `...` in alto a destra nella scheda OpenClaw, scegliere `Terminal` e aprire il terminale del servizio `openclaw` (non `openclaw-init`).
+        3. Copiare il comando completo mostrato sotto "Run on the Gateway host" nella pagina di approvazione ed eseguirlo nel terminale. Ha la forma `openclaw devices approve <request-id>`; il request ID è diverso per ogni installazione.
+        4. Dopo l'approvazione la pagina si connette automaticamente. Quindi scegliere il provider nella configurazione web, accedere o inserire la chiave API e selezionare il modello predefinito.
+
+        Il collegamento di avvio fornisce automaticamente il Gateway secret. Non è necessario eseguire `onboard` né riavviare il container. Lo stesso browser richiede una nuova approvazione solo se vengono cancellati i dati del sito. Consultare la [guida alla configurazione](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) per i dettagli.
+      ja_JP: |-
+        初回起動時にブラウザーを一度承認する必要があります：
+        1. ZimaOS のアプリアイコンから OpenClaw を開き、"Approve this browser" ページを開いたままにします。
+        2. ZimaOS のホーム画面に戻り、OpenClaw アプリカード右上の `...` をクリックして `Terminal` を選び、`openclaw` サービスのターミナルを開きます（`openclaw-init` ではありません）。
+        3. 承認ページの "Run on the Gateway host" に表示されたコマンド全体をコピーし、ターミナルで実行します。形式は `openclaw devices approve <request-id>` で、request ID はインストールごとに異なります。
+        4. 承認後、ページは自動的に接続されます。続いて Web セットアップでモデルプロバイダーを選び、サインインまたは API キーを入力し、既定モデルを選択します。
+
+        起動リンクから Gateway secret は自動的に渡されます。`onboard` の実行やコンテナの再起動は不要です。同じブラウザーで再承認が必要になるのは、サイトデータを削除した場合だけです。詳細は[設定ガイド](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)を参照してください。
+      ko_KR: |-
+        처음 실행할 때 브라우저를 한 번 승인해야 합니다:
+        1. ZimaOS의 앱 아이콘에서 OpenClaw을 열고 "Approve this browser" 페이지를 열린 상태로 두십시오.
+        2. ZimaOS 홈 화면으로 돌아가 OpenClaw 앱 카드 오른쪽 위의 `...`를 클릭하고 `Terminal`을 선택한 뒤 `openclaw` 서비스 터미널을 여십시오(`openclaw-init` 아님).
+        3. 승인 페이지의 "Run on the Gateway host" 아래에 표시된 전체 명령을 복사해 터미널에서 실행하십시오. 형식은 `openclaw devices approve <request-id>`이며 request ID는 설치마다 다릅니다.
+        4. 승인되면 페이지가 자동으로 연결됩니다. 이어서 웹 설정에서 모델 제공자를 선택하고 로그인하거나 API 키를 입력한 뒤 기본 모델을 선택하십시오.
+
+        실행 링크가 Gateway secret을 자동으로 전달합니다. `onboard` 실행이나 컨테이너 재시작은 필요하지 않습니다. 같은 브라우저는 사이트 데이터를 삭제한 경우에만 다시 승인이 필요합니다. 자세한 내용은 [구성 가이드](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)를 참조하십시오.
+      nb_NO: |-
+        Første oppstart krever en engangsgodkjenning av nettleseren:
+        1. Åpne OpenClaw fra appikonet i ZimaOS og la siden "Approve this browser" stå åpen.
+        2. Gå tilbake til ZimaOS-startskjermen, klikk `...` øverst til høyre på OpenClaw-appkortet, velg `Terminal`, og åpne terminalen for tjenesten `openclaw` (ikke `openclaw-init`).
+        3. Kopier hele kommandoen som vises under "Run on the Gateway host" på godkjenningssiden, og kjør den i terminalen. Den har formen `openclaw devices approve <request-id>`; request ID er forskjellig for hver installasjon.
+        4. Siden kobler til automatisk etter godkjenning. Velg deretter modellleverandør i nettoppsettet, logg inn eller skriv inn API-nøkkelen, og velg standardmodell.
+
+        Startlenken sender Gateway secret automatisk. Du trenger ikke å kjøre `onboard` eller starte containeren på nytt. Den samme nettleseren trenger bare ny godkjenning hvis nettstedsdataene slettes. Se [konfigurasjonsguiden](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) for detaljer.
+      pt_PT: |-
+        O primeiro arranque requer uma aprovação única do navegador:
+        1. Abra o OpenClaw através do respetivo ícone no ZimaOS e mantenha aberta a página "Approve this browser".
+        2. Volte ao ecrã inicial do ZimaOS, clique em `...` no canto superior direito do cartão OpenClaw, escolha `Terminal` e abra o terminal do serviço `openclaw` (não `openclaw-init`).
+        3. Copie o comando completo mostrado sob "Run on the Gateway host" na página de aprovação e execute-o no terminal. Tem o formato `openclaw devices approve <request-id>`; o request ID é diferente em cada instalação.
+        4. A página liga-se automaticamente após a aprovação. Em seguida, escolha o fornecedor do modelo na configuração web, inicie sessão ou introduza a chave API e selecione o modelo predefinido.
+
+        A ligação de arranque fornece automaticamente o Gateway secret. Não é necessário executar `onboard` nem reiniciar o contentor. O mesmo navegador só precisa de nova aprovação se os respetivos dados do site forem apagados. Consulte o [guia de configuração](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) para mais detalhes.
+      ru_RU: |-
+        При первом запуске браузер необходимо один раз подтвердить:
+        1. Откройте OpenClaw с помощью значка приложения в ZimaOS и оставьте открытой страницу "Approve this browser".
+        2. Вернитесь на главный экран ZimaOS, нажмите `...` в правом верхнем углу карточки OpenClaw, выберите `Terminal` и откройте терминал службы `openclaw` (не `openclaw-init`).
+        3. Скопируйте полную команду, показанную под "Run on the Gateway host" на странице подтверждения, и выполните её в терминале. Она имеет вид `openclaw devices approve <request-id>`; request ID уникален для каждой установки.
+        4. После подтверждения страница подключится автоматически. Затем в веб-мастере выберите поставщика модели, войдите в учётную запись или введите API-ключ и выберите модель по умолчанию.
+
+        Ссылка запуска автоматически передаёт Gateway secret. Запуск `onboard` и перезапуск контейнера не требуются. Повторное подтверждение этого браузера потребуется только после удаления данных сайта. Подробности приведены в [руководстве по настройке](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw).
+      sv_SE: |-
+        Första starten kräver ett engångsgodkännande av webbläsaren:
+        1. Öppna OpenClaw via appikonen i ZimaOS och låt sidan "Approve this browser" vara öppen.
+        2. Gå tillbaka till ZimaOS-startskärmen, klicka på `...` högst upp till höger på OpenClaw-appkortet, välj `Terminal` och öppna terminalen för tjänsten `openclaw` (inte `openclaw-init`).
+        3. Kopiera hela kommandot som visas under "Run on the Gateway host" på godkännandesidan och kör det i terminalen. Det har formen `openclaw devices approve <request-id>`; request ID är unikt för varje installation.
+        4. Sidan ansluter automatiskt efter godkännandet. Välj sedan modellleverantör i webbkonfigurationen, logga in eller ange API-nyckeln och välj standardmodell.
+
+        Startlänken skickar Gateway secret automatiskt. Du behöver inte köra `onboard` eller starta om containern. Samma webbläsare behöver bara godkännas igen om webbplatsdata rensas. Mer information finns i [konfigurationsguiden](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw).
+      tr_TR: |-
+        İlk başlatmada tarayıcının bir kez onaylanması gerekir:
+        1. OpenClaw'u ZimaOS'taki uygulama simgesinden açın ve "Approve this browser" sayfasını açık bırakın.
+        2. ZimaOS ana ekranına dönün, OpenClaw uygulama kartının sağ üstündeki `...` düğmesine tıklayın, `Terminal` seçeneğini seçin ve `openclaw` hizmet terminalini açın (`openclaw-init` değil).
+        3. Onay sayfasında "Run on the Gateway host" altında gösterilen komutun tamamını kopyalayıp terminalde çalıştırın. Komut `openclaw devices approve <request-id>` biçimindedir; request ID her kurulumda farklıdır.
+        4. Onaydan sonra sayfa otomatik olarak bağlanır. Ardından web kurulumunda model sağlayıcısını seçin, oturum açın veya API anahtarını girin ve varsayılan modeli seçin.
+
+        Başlatma bağlantısı Gateway secret değerini otomatik olarak iletir. `onboard` komutunu çalıştırmanız veya konteyneri yeniden başlatmanız gerekmez. Aynı tarayıcının yalnızca site verileri silinirse yeniden onaylanması gerekir. Ayrıntılar için [yapılandırma kılavuzuna](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw) bakın.
+      zh_CN: |-
+        第一次启动需要完成一次浏览器批准：
+        1. 从 ZimaOS 的应用图标打开 OpenClaw，并保持“批准此浏览器”页面开启。
+        2. 返回 ZimaOS 首页，在 OpenClaw 应用卡片右上角点击 `...`，选择 `Terminal`，进入 `openclaw` 服务的终端（不要选择 `openclaw-init`）。
+        3. 复制批准页面“在 Gateway 主机上运行”下方显示的完整命令，并在终端中执行。命令格式为 `openclaw devices approve <request-id>`；每次安装显示的 request ID 都不同，请勿直接照抄示例 ID。
+        4. 批准后页面会自动连接。随后在网页设置中选择模型提供商，登录或填写 API Key，再选择默认模型。
+
+        从 ZimaOS 图标启动时会自动传入 Gateway secret，无需运行 `onboard` 命令，也无需重启容器。同一浏览器只有在清除网站数据后才需要重新批准。更多说明请参考[配置指南](https://www.zimaspace.com/docs/zimaos/How-to-Deploy-OpenClaw)。
+  version: "2026.9.6"
+  update_at: "2026-09-24"
+  release_notes:
+    en_US: |-
+      - OpenClaw 2026.9.6 improves managed-update feedback, recovery of unfinished work after restarts, and retained-state migration during supported container upgrades.
+      - Adds complete 30-day Usage reporting, a GitHub reader, and Files, Memory, and Skills for configured remote workspaces.
+      - Adds optional Decision Models and support for Claude Opus 5.5, GPT-6 Sol and Luna, and Grok 4.7.
+    en_GB: |-
+      - OpenClaw 2026.9.6 improves managed-update feedback, recovery of unfinished work after restarts, and retained-state migration during supported container upgrades.
+      - Adds complete 30-day Usage reporting, a GitHub reader, and Files, Memory, and Skills for configured remote workspaces.
+      - Adds optional Decision Models and support for Claude Opus 5.5, GPT-6 Sol and Luna, and Grok 4.7.
+    it_IT: |-
+      - OpenClaw 2026.9.6 migliora i messaggi sugli aggiornamenti gestiti, il recupero delle attivita incompiute dopo il riavvio e la migrazione dei dati persistenti negli aggiornamenti dei container supportati.
+      - Aggiunge report Usage completi di 30 giorni, un lettore GitHub e File, Memoria e Skill per gli spazi di lavoro remoti configurati.
+      - Aggiunge Decision Model opzionali e supporto per Claude Opus 5.5, GPT-6 Sol e Luna e Grok 4.7.
+    nb_NO: |-
+      - OpenClaw 2026.9.6 gir tydeligere tilbakemelding om administrerte oppdateringer, gjenoppretter uferdig arbeid etter omstart og migrerer lagrede data ved støttede containeroppgraderinger.
+      - Legger til fullstendige Usage-rapporter for 30 dager, en GitHub-leser og filer, minne og ferdigheter i konfigurerte eksterne arbeidsområder.
+      - Legger til valgfrie Decision Models og støtte for Claude Opus 5.5, GPT-6 Sol og Luna og Grok 4.7.
+    zh_CN: |-
+      - OpenClaw 2026.9.6 改进托管更新的结果提示、重启后的未完成任务恢复，并在受支持的容器升级中自动迁移持久化数据。
+      - 新增完整的 30 天用量报告、GitHub 阅读器，以及已配置远程工作区的文件、记忆和技能功能。
+      - 新增可选的决策模型，并支持 Claude Opus 5.5、GPT-6 Sol 和 Luna、Grok 4.7。
+    ja_JP: |-
+      - OpenClaw 2026.9.6 では、管理された更新の結果表示、再起動後の未完了作業の復旧、対応するコンテナ更新時の永続データ移行が改善されました。
+      - 30 日間の完全な使用状況レポート、GitHub リーダー、設定済みのリモートワークスペース向けのファイル、メモリ、スキルが追加されました。
+      - オプションの Decision Model と、Claude Opus 5.5、GPT-6 Sol と Luna、Grok 4.7 への対応が追加されました。
+    ko_KR: |-
+      - OpenClaw 2026.9.6은 관리형 업데이트 결과 안내, 재시작 후 미완료 작업 복구, 지원되는 컨테이너 업그레이드의 영구 데이터 마이그레이션을 개선합니다.
+      - 전체 30일 사용량 보고서, GitHub 리더, 설정된 원격 작업 공간의 파일, 메모리, 스킬을 추가합니다.
+      - 선택형 Decision Model과 Claude Opus 5.5, GPT-6 Sol 및 Luna, Grok 4.7 지원을 추가합니다.
+    fr_FR: |-
+      - OpenClaw 2026.9.6 clarifie le resultat des mises a jour gerees, reprend les taches inachevees apres redemarrage et migre les donnees conservees lors des mises a niveau de conteneur prises en charge.
+      - Ajoute des rapports Usage complets sur 30 jours, un lecteur GitHub, ainsi que Fichiers, Memoire et Skills pour les espaces de travail distants configures.
+      - Ajoute des Decision Models facultatifs et la prise en charge de Claude Opus 5.5, GPT-6 Sol et Luna, et Grok 4.7.
+    de_DE: |-
+      - OpenClaw 2026.9.6 verbessert Rueckmeldungen zu verwalteten Updates, die Wiederaufnahme unvollendeter Arbeit nach Neustarts und die Migration gespeicherter Daten bei unterstuetzten Container-Upgrades.
+      - Fuegt vollstaendige 30-Tage-Nutzungsberichte, einen GitHub-Reader sowie Dateien, Speicher und Skills fuer konfigurierte Remote-Arbeitsbereiche hinzu.
+      - Fuegt optionale Decision Models und Unterstuetzung fuer Claude Opus 5.5, GPT-6 Sol und Luna sowie Grok 4.7 hinzu.
+    sv_SE: |-
+      - OpenClaw 2026.9.6 ger tydligare besked om hanterade uppdateringar, återställer oavslutat arbete efter omstart och migrerar sparad data vid stödda containeruppgraderingar.
+      - Lägger till fullständiga användningsrapporter för 30 dagar, en GitHub-läsare samt filer, minne och färdigheter i konfigurerade fjärrarbetsytor.
+      - Lägger till valfria Decision Models och stöd för Claude Opus 5.5, GPT-6 Sol och Luna samt Grok 4.7.
+    el_GR: |-
+      - Το OpenClaw 2026.9.6 βελτιώνει την ενημέρωση για τις διαχειριζόμενες αναβαθμίσεις, επαναφέρει ημιτελείς εργασίες μετά από επανεκκίνηση και μεταφέρει τα διατηρούμενα δεδομένα σε υποστηριζόμενες αναβαθμίσεις κοντέινερ.
+      - Προσθέτει πλήρεις αναφορές χρήσης 30 ημερών, πρόγραμμα ανάγνωσης GitHub και Αρχεία, Μνήμη και Δεξιότητες για ρυθμισμένους απομακρυσμένους χώρους εργασίας.
+      - Προσθέτει προαιρετικά Decision Models και υποστήριξη για Claude Opus 5.5, GPT-6 Sol και Luna και Grok 4.7.
+    hr_HR: |-
+      - OpenClaw 2026.9.6 jasnije prikazuje ishode upravljanih ažuriranja, oporavlja nedovršeni rad nakon ponovnog pokretanja i migrira trajne podatke pri podržanim nadogradnjama kontejnera.
+      - Dodaje potpuna izvješća o upotrebi za 30 dana, čitač GitHuba te datoteke, memoriju i vještine za konfigurirane udaljene radne prostore.
+      - Dodaje neobavezne Decision Models i podršku za Claude Opus 5.5, GPT-6 Sol i Luna te Grok 4.7.
+    pt_PT: |-
+      - O OpenClaw 2026.9.6 esclarece os resultados das atualizações geridas, recupera trabalho inacabado após reinícios e migra dados persistentes em atualizações de contentores suportadas.
+      - Adiciona relatórios de utilização completos de 30 dias, um leitor do GitHub e Ficheiros, Memória e Skills para espaços de trabalho remotos configurados.
+      - Adiciona Decision Models opcionais e suporte para Claude Opus 5.5, GPT-6 Sol e Luna e Grok 4.7.
+    ru_RU: |-
+      - OpenClaw 2026.9.6 яснее показывает результат управляемых обновлений, восстанавливает незавершённую работу после перезапуска и переносит сохранённые данные при поддерживаемом обновлении контейнера.
+      - Добавляет полные отчёты об использовании за 30 дней, просмотр GitHub, а также файлы, память и навыки для настроенных удалённых рабочих пространств.
+      - Добавляет необязательные Decision Models и поддержку Claude Opus 5.5, GPT-6 Sol и Luna, а также Grok 4.7.
+    tr_TR: |-
+      - OpenClaw 2026.9.6 yönetilen güncelleme sonuçlarını daha açık gösterir, yeniden başlatma sonrası tamamlanmamış işleri kurtarır ve desteklenen konteyner yükseltmelerinde kalıcı verileri taşır.
+      - Tam 30 günlük kullanım raporları, GitHub okuyucusu ve yapılandırılmış uzak çalışma alanları için Dosyalar, Bellek ve Beceriler ekler.
+      - İsteğe bağlı Decision Models ile Claude Opus 5.5, GPT-6 Sol ve Luna ve Grok 4.7 desteği ekler.
+  website: "https://openclaw.ai"
+  repo: "https://github.com/openclaw/openclaw"
+  support: "https://github.com/openclaw/openclaw/issues"
+  docs: "https://docs.openclaw.ai/"
