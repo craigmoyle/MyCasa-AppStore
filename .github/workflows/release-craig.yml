@@ -22,9 +22,9 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       # build tooling comes from the triggering ref (an old tag such as v0.4.5 has no release/build.sh)
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # content comes from the tag
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
           path: content
