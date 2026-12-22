@@ -1,0 +1,48 @@
+name: publish-store
+
+# Builds store/main.zip (what CasaOS-AppManagement downloads) plus the app images and publishes both to
+# GitHub Pages: https://craigmoyle.github.io/CasaOS-AppStore/store/main.zip   (see release/STORE.md)
+
+on:
+  push:
+    branches: [release/craig]
+    paths:
+      - 'Apps/**'
+      - 'build/**'
+      - 'release/**'
+      - '*.json'
+      - 'README.md'
+      - '.github/workflows/publish-store.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository_owner == 'craigmoyle'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}store/main.zip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+        id: pages
+      - name: Validate apps
+        run: release/validate-apps.sh
+      - name: Build store
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: release/build-store.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
+        id: deployment

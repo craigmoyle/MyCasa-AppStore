@@ -1,0 +1,39 @@
+name: release-craig
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag whose content to package (e.g. v0.4.5)'
+        required: true
+        default: 'v0.4.5'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository_owner == 'craigmoyle'
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      # build tooling comes from the triggering ref (an old tag such as v0.4.5 has no release/build.sh)
+      - uses: actions/checkout@v7
+      # content comes from the tag
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          path: content
+          fetch-depth: 1
+      - name: Build
+        run: CONTENT_DIR=content SOURCE_DATE_EPOCH="$(git -C content log -1 --format=%ct)" release/build.sh "$TAG"
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Rebuild of the CasaOS app store content" --verify-tag
+          gh release upload "$TAG" dist/*.tar.gz dist/*.tar.gz.sha256 --clobber
