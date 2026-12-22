@@ -43,3 +43,4 @@ Adding an app: see [CONTRIBUTING.md](CONTRIBUTING.md) for the compose format. Up
 ## Credits and licence
 
 CasaOS and its app catalogue were created by IceWhale Technology and its contributors; each app belongs to its own authors and licence. MyCasa keeps upstream's history and licence: Apache License 2.0, in [LICENSE](LICENSE). Not endorsed by IceWhale. Upstream: <https://github.com/IceWhaleTech/CasaOS-AppStore>.
+<!-- ci smoke test, do not merge -->
