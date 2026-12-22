@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the store ZIP that CasaOS-AppManagement downloads, plus the image files its URLs point to.
+# Build the store ZIP that MyCasa-AppManagement downloads, plus the image files its URLs point to.
 #
 #   site/store/main.zip     same layout as upstream's https://casaos.app/store/main.zip:
 #                           build/sysroot/var/lib/casaos/appstore/default.new/{Apps,*.json,README.md}
@@ -11,14 +11,14 @@
 # one app that used LisonEvf's fork of it) is rewritten to $BASE_URL, so the store no longer depends on IceWhale hosts.
 #
 # Usage: release/build-store.sh
-# Env:   BASE_URL  where `site/` will be served (default https://craigmoyle.github.io/CasaOS-AppStore/)
+# Env:   BASE_URL  where `site/` will be served (default https://craigmoyle.github.io/MyCasa-AppStore/)
 #        OUT       output dir (default site)
 #        SOURCE_DATE_EPOCH  mtime of zip entries (default: HEAD commit time) -> same inputs, same bytes
 # Needs: bash, perl, zip, unzip, tar, find (all on ubuntu runners and macOS).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-BASE_URL="${BASE_URL:-https://craigmoyle.github.io/CasaOS-AppStore/}"
+BASE_URL="${BASE_URL:-https://craigmoyle.github.io/MyCasa-AppStore/}"
 BASE_URL="${BASE_URL%/}/"
 OUT="${OUT:-$ROOT/site}"
 EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}"

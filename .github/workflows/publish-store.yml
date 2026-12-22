@@ -1,7 +1,7 @@
 name: publish-store
 
-# Builds store/main.zip (what CasaOS-AppManagement downloads) plus the app images and publishes both to
-# GitHub Pages: https://craigmoyle.github.io/CasaOS-AppStore/store/main.zip   (see release/STORE.md)
+# Builds store/main.zip (what MyCasa-AppManagement downloads) plus the app images and publishes both to
+# GitHub Pages: https://craigmoyle.github.io/MyCasa-AppStore/store/main.zip   (see release/STORE.md)
 
 on:
   push:

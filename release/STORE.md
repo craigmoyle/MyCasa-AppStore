@@ -1,21 +1,24 @@
 # App store (independent of IceWhale hosts)
 
-CasaOS-AppManagement loads its catalogue from the `appstore =` URL(s) in `/etc/casaos/app-management.conf`.
+MyCasa-AppManagement loads its catalogue from the `appstore =` URL(s) in `/etc/casaos/app-management.conf`.
 Upstream's default was `https://casaos.app/store/main.zip` (a GitHub Pages file of IceWhale's repo) and every icon,
 thumbnail and screenshot pointed at `cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/...`.
 This fork publishes its own copy of both to its GitHub Pages site.
 
 ## URL and config line
 
-Store: `https://craigmoyle.github.io/CasaOS-AppStore/store/main.zip`
-Images: `https://craigmoyle.github.io/CasaOS-AppStore/Apps/<App>/<icon|thumbnail|screenshot-N>.<ext>`
+Store: `https://craigmoyle.github.io/MyCasa-AppStore/store/main.zip`
+Images: `https://craigmoyle.github.io/MyCasa-AppStore/Apps/<App>/<icon|thumbnail|screenshot-N>.<ext>`
 
 In `/etc/casaos/app-management.conf`, section `[server]`, use exactly one line (remove the casaos.app and the dead
 big-bear lines), then `sudo systemctl restart casaos-app-management`:
 
 ```
-appstore = https://craigmoyle.github.io/CasaOS-AppStore/store/main.zip
+appstore = https://craigmoyle.github.io/MyCasa-AppStore/store/main.zip
 ```
+
+The repo was renamed from CasaOS-AppStore; the old Pages URL `https://craigmoyle.github.io/CasaOS-AppStore/store/main.zip` returns 404
+(Pages does not redirect). `update.sh` rewrites a conf that still has it.
 
 Pages sends `Content-Length`, which AppManagement uses to detect a changed store (it re-downloads when the size
 differs, checked every 10 minutes; Pages caches for 10 minutes). Do not point it at a `/archive/refs/heads/*.zip`
@@ -32,7 +35,7 @@ URL: those are 250+ MB and have no Content-Length, so updates would never be not
     category-list.json,featured-apps.json,recommend-list.json,README.md}` and `build/scripts/setup/script.d/99-setup-appstore.sh`),
     only compose files/scripts/metadata, no images. Every asset URL
     `https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/` (and the one app that used `LisonEvf/CasaOS-AppStore@main`)
-    is rewritten to `$BASE_URL` (default `https://craigmoyle.github.io/CasaOS-AppStore/`). Reproducible: same commit, same bytes.
+    is rewritten to `$BASE_URL` (default `https://craigmoyle.github.io/MyCasa-AppStore/`). Reproducible: same commit, same bytes.
   * `site/Apps/<App>/...`: exactly the image files those URLs name (the build fails if one is missing).
 * `.github/workflows/publish-store.yml` runs validate + build and deploys `site/` with
   `configure-pages` / `upload-pages-artifact` / `deploy-pages` on every push to `main` that touches
@@ -48,7 +51,7 @@ and the images are versioned together with the zip, with no CDN cache to purge. 
 
 * Add or edit an app: change `Apps/<App>/` (compose file + `icon.*`, optional `thumbnail.*`, `screenshot-N.*`). In the
   compose file use asset URLs of the form `https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/<App>/icon.png`
-  (what upstream apps use; the build rewrites them) or the final `https://craigmoyle.github.io/CasaOS-AppStore/Apps/<App>/icon.png`.
+  (what upstream apps use; the build rewrites them) or the final `https://craigmoyle.github.io/MyCasa-AppStore/Apps/<App>/icon.png`.
   Run `release/validate-apps.sh`, push to `main`; the workflow publishes.
 * Pull in upstream changes (manual): Actions -> `sync-upstream-apps` -> Run workflow. It copies apps that are new or
   changed in `IceWhaleTech/CasaOS-AppStore` main since the commit in `release/UPSTREAM_SYNCED` onto a `sync/upstream-<sha>`
@@ -72,5 +75,5 @@ ones unless the tarball is built from a tree that was rewritten). The v0.4.5 ass
   (`cdn.jsdelivr.net/gh/selfhst/icons`, 2), Downtify (`raw.githubusercontent.com/henriquesebastiao/...`, 3), HFS
   (`raw.githubusercontent.com/rejetto/hfs/...`, 1). They are not IceWhale hosts and are left alone.
 * Already installed apps keep the icon URL that was written into `/var/lib/casaos/apps/<app>/docker-compose.yml` at install
-  time (upstream jsDelivr). Not changed by this store. (Untested one-off: `sudo sed -i 's#https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/#https://craigmoyle.github.io/CasaOS-AppStore/#g' /var/lib/casaos/apps/*/docker-compose.yml`.)
-* The UI itself still references `icon.casaos.io` (fallback icon), `awesome.casaos.io` and the ZimaSpace blog feed; those are in CasaOS-UI, not in the store.
+  time (upstream jsDelivr). Not changed by this store. (Untested one-off: `sudo sed -i 's#https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/#https://craigmoyle.github.io/MyCasa-AppStore/#g' /var/lib/casaos/apps/*/docker-compose.yml`.)
+* The UI itself still references `icon.casaos.io` (fallback icon), `awesome.casaos.io` and the ZimaSpace blog feed; those are in MyCasa-UI, not in the store.
