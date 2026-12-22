@@ -67,8 +67,7 @@ for f in files:
     for m in re.finditer(r"https://cdn\.jsdelivr\.net/gh/(?:IceWhaleTech|LisonEvf)/CasaOS-AppStore@main/(\S+?)[\"')\s]", text + " "):
         if not os.path.isfile(m.group(1)):
             err(app, "asset URL has no file in the repo: " + m.group(1))
-    if "icon.casaos.io" in text:
-        warn(app, "references icon.casaos.io (IceWhale host)")
+        err(app, "references icon.casaos.io (IceWhale host)")
 
 for app, m in errors:
     print(f"ERROR {app}: {m}")
