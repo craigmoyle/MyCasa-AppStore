@@ -16,7 +16,7 @@ services:
       - USERNAME=casaos
     image: ugeek/webdav:amd64
     labels:
-      icon: https://icon.casaos.io/main/all/webdav.png
+      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDav/icon.png
     ports:
       - target: 80
         published: "5005"
@@ -53,7 +53,7 @@ x-casaos:
     sv_SE: WebDAV är ett webbaserat protokoll som låter dig dela och hantera filer över internet, vilket ger en samarbetsmiljö för filredigering och versionskontroll.
     uk_UA: WebDAV - це веб-протокол, який дозволяє вам обмінюватися файлами та керувати ними через Інтернет, забезпечуючи спільне середовище для редагування файлів та контролю версій.
   developer: ZimaOS Team
-  icon: https://icon.casaos.io/main/all/webdav.png
+  icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDav/icon.png
   screenshot_link:
     - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDAV/screenshot-1.png
   tagline:
