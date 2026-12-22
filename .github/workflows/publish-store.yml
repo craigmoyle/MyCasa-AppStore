@@ -5,7 +5,7 @@ name: publish-store
 
 on:
   push:
-    branches: [release/craig]
+    branches: [main]
     paths:
       - 'Apps/**'
       - 'build/**'

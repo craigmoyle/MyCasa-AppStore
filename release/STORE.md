@@ -35,7 +35,7 @@ URL: those are 250+ MB and have no Content-Length, so updates would never be not
     is rewritten to `$BASE_URL` (default `https://craigmoyle.github.io/CasaOS-AppStore/`). Reproducible: same commit, same bytes.
   * `site/Apps/<App>/...`: exactly the image files those URLs name (the build fails if one is missing).
 * `.github/workflows/publish-store.yml` runs validate + build and deploys `site/` with
-  `configure-pages` / `upload-pages-artifact` / `deploy-pages` on every push to `release/craig` that touches
+  `configure-pages` / `upload-pages-artifact` / `deploy-pages` on every push to `main` that touches
   `Apps/**`, `build/**`, `release/**`, `*.json` or `README.md`, and on manual dispatch. Pages is enabled with
   `build_type=workflow` (source: Actions). If deploy-pages fails with "no artifacts", start a **new** run
   (re-running failed jobs duplicates the artifact).
@@ -49,7 +49,7 @@ and the images are versioned together with the zip, with no CDN cache to purge. 
 * Add or edit an app: change `Apps/<App>/` (compose file + `icon.*`, optional `thumbnail.*`, `screenshot-N.*`). In the
   compose file use asset URLs of the form `https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/<App>/icon.png`
   (what upstream apps use; the build rewrites them) or the final `https://craigmoyle.github.io/CasaOS-AppStore/Apps/<App>/icon.png`.
-  Run `release/validate-apps.sh`, push to `release/craig`; the workflow publishes.
+  Run `release/validate-apps.sh`, push to `main`; the workflow publishes.
 * Pull in upstream changes (manual): Actions -> `sync-upstream-apps` -> Run workflow. It copies apps that are new or
   changed in `IceWhaleTech/CasaOS-AppStore` main since the commit in `release/UPSTREAM_SYNCED` onto a `sync/upstream-<sha>`
   branch and opens a PR (the PR body has the validation result and the apps upstream removed). It never merges; merging
