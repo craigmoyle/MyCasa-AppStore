@@ -55,7 +55,7 @@ x-casaos:
   developer: ZimaOS Team
   icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDav/icon.png
   screenshot_link:
-    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDAV/screenshot-1.png
+    - https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/WebDav/screenshot-1.png
   tagline:
     en_US: A web-based file sharing and management protocol
     zh_CN: 基于 Web 的文件共享和管理协议
