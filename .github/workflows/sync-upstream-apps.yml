@@ -3,6 +3,7 @@ name: sync-upstream-apps
 # MANUAL ONLY. Copies apps that are new or changed in IceWhaleTech/CasaOS-AppStore main since the last sync
 # (commit in release/UPSTREAM_SYNCED) onto a branch and opens a pull request for review. Never merges.
 # Apps that upstream did not touch keep their local edits; apps removed upstream are only listed.
+# Folders listed in release/LOCAL_APPS are never overwritten (see release/STORE.md); upstream changes to them are only listed.
 # category/recommend/featured lists are not touched.
 
 on:
@@ -47,9 +48,11 @@ jobs:
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
           git checkout -b "$BRANCH"
           : > /tmp/removed.txt
+          : > /tmp/kept.txt
           # apps touched upstream between OLD and NEW (OLD is fetched as a shallow commit, so diff trees)
           for app in $(git diff --name-only "$OLD" "$NEW" -- Apps | cut -d/ -f2 | sort -u); do
             if [ -n "$ONLY" ] && ! grep -qw -- "$app" <<<"$ONLY"; then continue; fi
+            if grep -qxF -- "$app" release/LOCAL_APPS; then echo "$app" >> /tmp/kept.txt; continue; fi
             if git cat-file -e "$NEW:Apps/$app" 2>/dev/null; then
               rm -rf "Apps/$app"
               git checkout "$NEW" -- "Apps/$app"
@@ -72,6 +75,8 @@ jobs:
             echo "Apps new or changed upstream between \`${OLD:0:7}\` and \`${NEW:0:7}\`."
             echo
             echo "Removed upstream (kept here, delete by hand if wanted): $(tr '\n' ' ' < /tmp/removed.txt)"
+            echo
+            echo "Changed upstream but NOT copied (release/LOCAL_APPS, merge by hand if wanted): $(tr '\n' ' ' < /tmp/kept.txt)"
             echo
             echo "Validation (errors first):"
             echo '```'
