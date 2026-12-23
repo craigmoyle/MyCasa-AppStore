@@ -56,10 +56,25 @@ and the images are versioned together with the zip, with no CDN cache to purge. 
 * Pull in upstream changes (manual): Actions -> `sync-upstream-apps` -> Run workflow. It copies apps that are new or
   changed in `IceWhaleTech/CasaOS-AppStore` main since the commit in `release/UPSTREAM_SYNCED` onto a `sync/upstream-<sha>`
   branch and opens a PR (the PR body has the validation result and the apps upstream removed). It never merges; merging
-  republishes the store. Apps upstream did not touch keep local edits. If PR creation is refused, enable
+  republishes the store. Apps upstream did not touch keep local edits, and folders listed in `release/LOCAL_APPS`
+  are never copied (the PR body names the ones upstream changed). If PR creation is refused, enable
   "Allow GitHub Actions to create and approve pull requests" in the repo's Actions settings or open the PR from the branch.
   Upstream is EOL, so expect this to find little.
 * Local build: `release/build-store.sh` (needs perl, zip, unzip; on Linux the missing-file check is case-sensitive, macOS is not).
+
+## Apps that diverge from upstream
+
+Listed in `release/LOCAL_APPS`, so `sync-upstream-apps` leaves them alone. Update them here by hand.
+
+* `Immich`: upstream is on v2.7.2; this entry follows the official compose of the latest Immich release
+  (<https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml>). Before the next major version:
+  * Keep the four service names. AppManagement's "Check then update" refuses a different set, and otherwise rewrites
+    only image tags that are strictly newer with the same tag shape (server and machine learning; not the database).
+  * Installs from the old 2.7.2 entry keep `/DATA/Gallery/immich` mounted at `/usr/src/app/upload` and Postgres 14.
+    4.0.1 still detects that path and supports Postgres 14 (tested: 2.7.2 -> 4.0.1 kept the photos). Immich plans to
+    deprecate Postgres <18 in v5; check both before publishing v5.
+  * The database `depends_on: condition: service_healthy` is needed: without it the server starts before Postgres 19
+    has initialised and AppManagement reports the install as failed.
 
 ## Relation to the installer asset
 
