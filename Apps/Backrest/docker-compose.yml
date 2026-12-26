@@ -1,0 +1,136 @@
+name: backrest
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:v1.15.1
+    container_name: backrest
+    hostname: backrest
+    deploy:
+      resources:
+        reservations:
+          memory: 128M
+    environment:
+      BACKREST_DATA: /data
+      BACKREST_CONFIG: /config/config.json
+      XDG_CACHE_HOME: /cache
+      TZ: $TZ
+    network_mode: bridge
+    ports:
+      - target: 9898
+        published: "9898"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /config
+      - type: bind
+        source: /DATA/AppData/$AppID/cache
+        target: /cache
+      - type: bind
+        source: /DATA/AppData/$AppID/rclone
+        target: /root/.config/rclone
+      - type: bind
+        source: /DATA
+        target: /userdata
+        read_only: true
+      - type: bind
+        source: /DATA/Backups/backrest/repos
+        target: /repos
+      - type: bind
+        source: /DATA/Backups/backrest/restore
+        target: /restore
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    x-casaos:
+      envs:
+        - container: TZ
+          description:
+            en_US: Time zone, used for backup schedules
+      ports:
+        - container: "9898"
+          description:
+            en_US: Web UI
+      volumes:
+        - container: /data
+          description:
+            en_US: Operation history and Backrest's own files
+        - container: /config
+          description:
+            en_US: Configuration, including repository passwords
+        - container: /cache
+          description:
+            en_US: restic cache
+        - container: /root/.config/rclone
+          description:
+            en_US: rclone remotes
+        - container: /userdata
+          description:
+            en_US: Files to back up (read-only)
+        - container: /repos
+          description:
+            en_US: Local backup repositories
+        - container: /restore
+          description:
+            en_US: Restore files here
+x-casaos:
+  id: io.github.craigmoyle.backrest
+  architectures:
+    - amd64
+    - arm64
+  main: backrest
+  author: MyCasa
+  developer: garethgeorge
+  category: Productivity
+  icon: https://craigmoyle.github.io/MyCasa-AppStore/Apps/Backrest/icon.png
+  screenshot_link:
+    - https://craigmoyle.github.io/MyCasa-AppStore/Apps/Backrest/screenshot-1.jpg
+    - https://craigmoyle.github.io/MyCasa-AppStore/Apps/Backrest/screenshot-2.jpg
+    - https://craigmoyle.github.io/MyCasa-AppStore/Apps/Backrest/screenshot-3.jpg
+  thumbnail: https://craigmoyle.github.io/MyCasa-AppStore/Apps/Backrest/thumbnail.jpg
+  title:
+    en_US: Backrest
+  tagline:
+    en_US: Web interface for restic backups
+  description:
+    en_US: |
+      Backrest is a web interface for restic. It makes scheduled, encrypted, deduplicated backups, lets you browse snapshots and restores single files.
+      Backups can go to a local or network folder, or to remote storage through restic and rclone.
+
+      This app sees `/DATA` read-only, so it cannot change your files. It has no access to Docker or to the rest of the server.
+      It runs as root inside its container so it can read the data of other apps.
+
+      Backrest starts without any login. As soon as it is installed, open it, turn off "Disable Authentication", add a user with a password and save. Until then anyone on your network can use it.
+  tips:
+    before_install:
+      en_US: |
+        ## Set a password first
+        Backrest starts with no login. Until you set one, anyone on your network can use it, read everything in `/DATA` through it and run scripts inside its container.
+        1. Open port 9898. The Settings window opens. Enter an Instance ID (it cannot be changed later).
+        2. Under Authentication, turn **off** "Disable Authentication". Adding a user alone is not enough.
+        3. Add a user and password, then "Save changes".
+
+        ## Folders inside Backrest
+        * `/userdata` is your `/DATA` folder, read-only. Back up from here.
+        * `/repos` is `/DATA/Backups/backrest/repos`, for backup repositories.
+        * `/restore` is `/DATA/Backups/backrest/restore`. Restore files here, then copy them back yourself.
+
+        In every plan that backs up all of `/userdata`, exclude `/userdata/Backups` so a backup does not contain itself.
+
+        ## Keep a copy off this disk
+        By default the repository is on the same disk as your data, which does not protect you if the disk fails. Before you install, change the `/repos` folder to one on a NAS, or add a remote repository later. The app runs as root, so an NFS share that maps root to another user must let that user write.
+
+        Store the repository password somewhere else. Without it the backup cannot be read.
+
+        Databases that are running can be copied half-written. Stop the app, or dump its database, before you rely on the backup.
+  port_map: "9898"
+  scheme: http
+  index: /
+  version: "1.15.1"
+  update_at: "2026-12-26"
+  website: https://garethgeorge.github.io/backrest/
+  repo: https://github.com/garethgeorge/backrest
+  support: https://github.com/garethgeorge/backrest/issues
+  docs: https://garethgeorge.github.io/backrest/introduction/getting-started

@@ -64,7 +64,7 @@ for f in files:
     # every asset URL must point at a file that exists in the repo
     text = open(f, encoding="utf-8").read()
     text = re.sub(r"/\\\n\s*", "/", text)  # YAML folded double-quoted URLs (Netronome)
-    for m in re.finditer(r"https://cdn\.jsdelivr\.net/gh/(?:IceWhaleTech|LisonEvf)/CasaOS-AppStore@main/(\S+?)[\"')\s]", text + " "):
+    for m in re.finditer(r"(?:https://cdn\.jsdelivr\.net/gh/(?:IceWhaleTech|LisonEvf)/CasaOS-AppStore@main|https://craigmoyle\.github\.io/MyCasa-AppStore)/(Apps/\S+?)[\"')\s]", text + " "):
         if not os.path.isfile(m.group(1)):
             err(app, "asset URL has no file in the repo: " + m.group(1))
     if "icon.casaos.io" in text:
