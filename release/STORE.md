@@ -52,6 +52,7 @@ and the images are versioned together with the zip, with no CDN cache to purge. 
 * Add or edit an app: change `Apps/<App>/` (compose file + `icon.*`, optional `thumbnail.*`, `screenshot-N.*`). In the
   compose file use asset URLs of the form `https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/<App>/icon.png`
   (what upstream apps use; the build rewrites them) or the final `https://craigmoyle.github.io/MyCasa-AppStore/Apps/<App>/icon.png`.
+  New apps of this store use the final URL (they have no file upstream). Both forms are checked and rewritten.
   Run `release/validate-apps.sh`, push to `main`; the workflow publishes.
 * Pull in upstream changes (manual): Actions -> `sync-upstream-apps` -> Run workflow. It copies apps that are new or
   changed in `IceWhaleTech/CasaOS-AppStore` main since the commit in `release/UPSTREAM_SYNCED` onto a `sync/upstream-<sha>`
@@ -75,6 +76,16 @@ Listed in `release/LOCAL_APPS`, so `sync-upstream-apps` leaves them alone. Updat
     deprecate Postgres <18 in v5; check both before publishing v5.
   * The database `depends_on: condition: service_healthy` is needed: without it the server starts before Postgres 19
     has initialised and AppManagement reports the install as failed.
+
+* `Jellyfin`, `Jellyfin_Nvidia`, `Emby`, `Emby_Nvidia`: upstream's Raspberry Pi devices (and Jellyfin's `/opt/vc/lib`)
+  are removed; Jellyfin's discovery ports 7359 and 1900 are UDP. Copy upstream image bumps in by hand and keep these edits.
+  DLNA needs host networking and Jellyfin's DLNA plugin, so it does not work in this bridge-mode entry.
+* `Immich` also passes `/dev/dri` to `immich-server` (hardware transcoding). AppManagement drops it on hosts without one.
+  Machine learning stays on CPU: OpenVINO needs the `-openvino` image tag.
+* `Seerr` and `Backrest` are not in upstream. Seerr's `seerr-init` service gives the config folder to the image's
+  user (1000); keep its tag equal to `seerr`'s. Backrest mounts `/DATA` read-only and must not get the Docker socket or `/`.
+
+"Check then update" writes only image tags. Changed devices, ports and volumes reach new installs only.
 
 ## Relation to the installer asset
 

@@ -3,11 +3,6 @@ services:
   jellyfin:
     devices:
       - /dev/dri:/dev/dri
-      - /dev/vcsm:/dev/vcsm
-      - /dev/vchiq:/dev/vchiq
-      - /dev/video10:/dev/video10
-      - /dev/video11:/dev/video11
-      - /dev/video12:/dev/video12
     environment:
       PGID: $PGID
       PUID: $PUID
@@ -27,10 +22,10 @@ services:
         protocol: tcp
       - target: 7359
         published: "7359"
-        protocol: tcp
+        protocol: udp
       - target: 1900
         published: "1901"
-        protocol: tcp
+        protocol: udp
     restart: unless-stopped
     volumes:
       - type: bind
@@ -39,9 +34,6 @@ services:
       - type: bind
         source: /DATA/Media
         target: /Media
-      - type: bind
-        source: /opt/vc/lib
-        target: /opt/vc/lib
     x-casaos:
       envs:
         - container: TZ
@@ -90,10 +82,6 @@ services:
           description:
             en_US: Jellyfin Media directory.
             zh_CN: Jellyfin媒体目录
-        - container: /opt/vc/lib
-          description:
-            en_US: OpenMax libs
-            zh_CN: OpenMax库
     container_name: jellyfin
 x-casaos:
   id: org.icewhale.jellyfin

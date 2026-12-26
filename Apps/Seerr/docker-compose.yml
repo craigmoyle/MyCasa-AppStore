@@ -1,0 +1,109 @@
+name: seerr
+services:
+  # The official image runs as the node user (1000:1000) and needs its config folder owned by it.
+  seerr-init:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    user: "0:0"
+    network_mode: none
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+    entrypoint:
+      - chown
+      - -R
+      - 1000:1000
+      - /app/config
+    restart: "no"
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    init: true
+    depends_on:
+      seerr-init:
+        condition: service_completed_successfully
+    deploy:
+      resources:
+        reservations:
+          memory: 256M
+    environment:
+      TZ: $TZ
+    network_mode: bridge
+    ports:
+      - target: 5055
+        published: "5055"
+        protocol: tcp
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/config
+        target: /app/config
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    x-casaos:
+      envs:
+        - container: TZ
+          description:
+            en_US: Time zone
+      ports:
+        - container: "5055"
+          description:
+            en_US: Web UI
+      volumes:
+        - container: /app/config
+          description:
+            en_US: Settings and database
+x-casaos:
+  id: io.github.craigmoyle.seerr
+  architectures:
+    - amd64
+    - arm64
+  main: seerr
+  author: MyCasa
+  developer: Seerr Team
+  category: Media
+  icon: https://craigmoyle.github.io/MyCasa-AppStore/Apps/Seerr/icon.png
+  screenshot_link:
+    - https://craigmoyle.github.io/MyCasa-AppStore/Apps/Seerr/screenshot-1.jpg
+  thumbnail: https://craigmoyle.github.io/MyCasa-AppStore/Apps/Seerr/thumbnail.jpg
+  title:
+    en_US: Seerr
+  tagline:
+    en_US: Movie and TV requests for Jellyfin, Plex and Emby
+  description:
+    en_US: |
+      Seerr lets the people who use your media server search for films and series and request them. Requests can be approved by hand or automatically and sent to Radarr and Sonarr.
+      It is the successor of Overseerr and Jellyseerr.
+
+      It needs an existing Jellyfin, Plex or Emby server, and Radarr or Sonarr to fetch anything. Film and series information comes from the internet (TMDB).
+
+      Finish the first-run setup as soon as it is installed: whoever does it first is the administrator.
+  tips:
+    before_install:
+      en_US: |
+        ## First run
+        1. Open Seerr on port 5055 and sign in with your Jellyfin, Plex or Emby account. Do this straight away: whoever finishes setup first is the administrator.
+        2. When it asks for your media server, Radarr or Sonarr, use this server's IP address, not `localhost`.
+
+        ## Data
+        Settings and the database are in `/DATA/AppData/seerr/config`.
+
+        ## Coming from Overseerr or Jellyseerr
+        Stop the old app, copy its config folder to `/DATA/AppData/seerr/config` before you start Seerr, and keep a copy of the original. See <https://docs.seerr.dev/migration-guide>.
+  port_map: "5055"
+  scheme: http
+  index: /
+  version: "3.5.2"
+  update_at: "2026-12-26"
+  website: https://docs.seerr.dev/
+  repo: https://github.com/seerr-team/seerr
+  support: https://github.com/seerr-team/seerr/issues
+  docs: https://docs.seerr.dev/

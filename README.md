@@ -6,7 +6,7 @@ The app catalogue for CasaOS: one `docker-compose.yml` per app under `Apps/`, wi
 
 ## Version
 
-v0.4.5 (the content of the installer asset, unchanged: 87 apps). Release: [v0.4.5](https://github.com/craigmoyle/MyCasa-AppStore/releases/tag/v0.4.5); asset `linux-all-appstore-v0.4.5.tar.gz` (with a `.sha256` file next to it). The catalogue in this repository is newer than that asset (synced to upstream `main` at `00d7a65`, the latest upstream commit at the time; 183 apps) and is published separately as the store below.
+v0.4.5 (the content of the installer asset, unchanged: 87 apps). Release: [v0.4.5](https://github.com/craigmoyle/MyCasa-AppStore/releases/tag/v0.4.5); asset `linux-all-appstore-v0.4.5.tar.gz` (with a `.sha256` file next to it). The catalogue in this repository is newer than that asset (synced to upstream `main` at `00d7a65`, the latest upstream commit at the time; 183 apps, plus Seerr and Backrest added here, 185) and is published separately as the store below.
 
 ## What MyCasa changed
 

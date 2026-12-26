@@ -8,6 +8,9 @@ services:
           memory: 1024M
     container_name: immich-server
     hostname: immich-server
+    # Intel/AMD video transcoding (hwaccel.transcoding.yml, quicksync/vaapi). AppManagement drops it on hosts without /dev/dri.
+    devices:
+      - /dev/dri:/dev/dri
     image: ghcr.io/immich-app/immich-server:v4.0.1
     volumes:
       - /DATA/Gallery/immich:/data
@@ -126,6 +129,10 @@ x-casaos:
         1. Open Immich (port 2283) as soon as the containers are healthy. The first account created is the administrator, so anyone on your network who gets there first owns it.
         2. Mobile app: install v3 or newer and use `http://<server-ip>:2283` as the server address. Older apps cannot connect.
         3. The first photos make the machine learning service download its models from the internet. Search by description works after that.
+
+        ## Hardware video transcoding (Intel or AMD GPU)
+        The app passes `/dev/dri` to Immich, but acceleration is off until you turn it on: Administration > System Settings > Video Transcoding Settings > Hardware Acceleration. Set Acceleration API to Quick Sync (Intel) or VAAPI (AMD), enable Hardware decoding and save. A server without `/dev/dri` installs and transcodes on the CPU.
+        "Check then update" only changes image versions, so an Immich installed earlier does not get the device. Add `/dev/dri` under Devices in the app's settings for `immich-server`.
 
         ## Your data and backups
         * Photos and videos: `/DATA/Gallery/immich`

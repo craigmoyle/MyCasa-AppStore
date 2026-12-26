@@ -8,7 +8,7 @@
 #   site/Apps/<App>/<img>   the icon/thumbnail/screenshot files referenced by the rewritten URLs
 #
 # Every icon/thumbnail/screenshot URL (https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/, plus the
-# one app that used LisonEvf's fork of it) is rewritten to $BASE_URL, so the store no longer depends on IceWhale hosts.
+# one app that used LisonEvf's fork of it, and this store's own Pages URL) is rewritten to $BASE_URL, so the store no longer depends on IceWhale hosts.
 #
 # Usage: release/build-store.sh
 # Env:   BASE_URL  where `site/` will be served (default https://craigmoyle.github.io/MyCasa-AppStore/)
@@ -42,7 +42,8 @@ find "$STAGE/build" -type f ! \( -name category-list.json -o -name featured-apps
 # rewrite asset URLs. First join YAML double-quoted URLs folded with a trailing backslash (Netronome).
 find "$DEFAULT_NEW/Apps" -type f \( -name '*.yml' -o -name '*.yaml' \) -print0 | xargs -0 perl -0pi -e '
   s{(IceWhaleTech|LisonEvf)/\\\n\s*CasaOS-AppStore}{$1/CasaOS-AppStore}g;
-  s{https://cdn\.jsdelivr\.net/gh/(?:IceWhaleTech|LisonEvf)/CasaOS-AppStore\@main/}{$ENV{BASE_URL}}g;'
+  s{https://cdn\.jsdelivr\.net/gh/(?:IceWhaleTech|LisonEvf)/CasaOS-AppStore\@main/}{$ENV{BASE_URL}}g;
+  s{https://craigmoyle\.github\.io/MyCasa-AppStore/}{$ENV{BASE_URL}}g;'
 
 # copy exactly the files the rewritten URLs name; fail if any is missing (a broken image must not ship)
 LIST="$STAGE/assets.txt"
