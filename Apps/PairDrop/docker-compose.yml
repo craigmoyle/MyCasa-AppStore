@@ -1,0 +1,37 @@
+name: pairdrop
+services:
+  pairdrop:
+    environment:
+      - PGID=$PGID
+      - PUID=$PUID
+      - TZ=$TZ
+    image: linuxserver/pairdrop:1.11.3
+    network_mode: bridge
+    ports:
+      - target: 3000
+        published: "3015"
+        protocol: tcp
+    restart: unless-stopped
+    container_name: pairdrop
+x-casaos:
+  id: com.github.craigmoyle.pairdrop
+  architectures:
+    - amd64
+    - arm64
+  main: pairdrop
+  author: self
+  developer: schlagmichdoch
+  category: Productivity
+  description:
+    en_US: Send files and text between devices on your network from a browser, with nothing to install on them.
+  tagline:
+    en_US: Browser-to-browser file sharing on your network
+  title:
+    en_US: PairDrop
+  icon: https://craigmoyle.github.io/MyCasa-AppStore/Apps/PairDrop/icon.png
+  thumbnail: https://craigmoyle.github.io/MyCasa-AppStore/Apps/PairDrop/icon.png
+  hostname: ""
+  index: /
+  port_map: "3015"
+  scheme: http
+  store_app_id: pairdrop
