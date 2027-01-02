@@ -23,9 +23,12 @@ jobs:
     steps:
       # build tooling comes from the triggering ref (an old tag such as v0.4.5 has no release/build.sh)
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       # content comes from the tag
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           ref: ${{ env.TAG }}
           path: content
           fetch-depth: 1
